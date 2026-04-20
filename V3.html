@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Paisa Bolta Hai</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g1:#00C97F;--g2:#00A36A;--gd:#004D35;
+  --amber:#F5A623;--red:#FF4D4D;--blue:#4D9FFF;--purple:#9B6DFF;--coral:#FF6B4D;
+  --bg:#0D0D1A;--bg2:#151528;--bg3:#1E1E38;--bg4:#252545;
+  --border:rgba(255,255,255,.08);--border2:rgba(255,255,255,.15);
+  --txt:#F0F0FF;--txt2:#8888AA;--txt3:#BBBBDD;
+  --card-r:16px;--card-r-sm:10px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+.screen{display:none;min-height:100vh}.screen.on{display:block}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--txt2);font-weight:600}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.04em}
+.badge-g{background:rgba(0,201,127,.15);color:#00C97F;border:1px solid rgba(0,201,127,.3)}
+.badge-a{background:rgba(245,166,35,.15);color:#F5A623;border:1px solid rgba(245,166,35,.3)}
+.badge-b{background:rgba(77,159,255,.15);color:#4D9FFF;border:1px solid rgba(77,159,255,.3)}
+.badge-p{background:rgba(155,109,255,.15);color:#9B6DFF;border:1px solid rgba(155,109,255,.3)}
+.badge-r{background:rgba(255,77,77,.15);color:#FF4D4D;border:1px solid rgba(255,77,77,.3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s;letter-spacing:.02em}
+.btn-primary{background:linear-gradient(135deg,#00C97F,#00A36A);color:#fff}
+.btn-primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.06);color:var(--txt3);border:1px solid var(--border2)}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.btn-danger{background:rgba(255,77,77,.15);color:#FF4D4D;border:1px solid rgba(255,77,77,.3)}
+.btn-danger:hover{background:rgba(255,77,77,.25)}
+.btn-amber{background:rgba(245,166,35,.15);color:#F5A623;border:1px solid rgba(245,166,35,.3)}
+.btn-amber:hover{background:rgba(245,166,35,.25)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn-full{width:100%}
+.sec{background:var(--bg2);border:1px solid var(--border);border-radius:var(--card-r);padding:1.1rem;margin-bottom:.85rem}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.sec-t{font-size:14px;font-weight:700;color:var(--txt)}
+.stat-tile{background:var(--bg3);border:1px solid var(--border);border-radius:var(--card-r-sm);padding:1rem;position:relative;overflow:hidden}
+.stat-tile::before{content:'';position:absolute;inset:0;background:var(--tile-grad,linear-gradient(135deg,rgba(0,201,127,.05),transparent));pointer-events:none}
+.stat-l{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--txt2);margin-bottom:5px;font-weight:600}
+.stat-v{font-size:clamp(16px,3vw,22px);font-weight:700;color:var(--txt);line-height:1}
+.stat-s{font-size:11px;color:var(--txt2);margin-top:4px}
+.stat-ico{position:absolute;top:12px;right:12px;font-size:20px;opacity:.5}
+.topbar{background:rgba(13,13,26,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 1rem;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:100}
+.topbar-logo{font-size:16px;font-weight:800;background:linear-gradient(135deg,#00C97F,#4D9FFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.topbar-r{display:flex;align-items:center;gap:8px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#00C97F;display:inline-block;margin-right:4px;animation:pulse 2s infinite}
+.sync-dot.off{background:#FF4D4D;animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.nav-tabs{display:flex;gap:2px;margin-bottom:1.25rem;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.nav-tabs::-webkit-scrollbar{height:3px}.nav-tabs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.ntab{padding:8px 14px;font-size:12px;font-weight:600;background:none;border:1px solid transparent;border-radius:8px;cursor:pointer;color:var(--txt2);white-space:nowrap;transition:all .15s}
+.ntab.on{background:rgba(0,201,127,.12);color:#00C97F;border-color:rgba(0,201,127,.25)}
+.ntab:hover:not(.on){background:rgba(255,255,255,.05);color:var(--txt3)}
+.main{padding:1rem;max-width:1080px;margin:0 auto}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.85rem;margin-bottom:.85rem}
+.g4{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;margin-bottom:.85rem}
+@media(min-width:600px){.g4{grid-template-columns:repeat(4,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--txt2);padding:8px 10px;border-bottom:1px solid var(--border);font-weight:600}
+td{padding:10px 10px;border-bottom:1px solid var(--border);color:var(--txt3)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.field{margin-bottom:.85rem}
+.field label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--txt2);margin-bottom:5px}
+.field input,.field select{width:100%;padding:10px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;font-size:13px;color:var(--txt);outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus{border-color:var(--g1)}
+.field input::placeholder{color:var(--txt2)}
+.field select option{background:var(--bg3)}
+.err{color:#FF4D4D;font-size:12px;margin-top:5px}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.25rem;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,201,127,.12),transparent)}
+.login-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:2rem;width:100%;max-width:400px}
+.login-logo{text-align:center;margin-bottom:1.5rem}
+.login-logo .ico{font-size:42px;margin-bottom:8px}
+.login-logo h1{font-size:22px;font-weight:800;background:linear-gradient(135deg,#00C97F,#4D9FFF);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-logo p{font-size:12px;color:var(--txt2);margin-top:3px}
+.login-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:1.5rem}
+.ltab{padding:8px;font-size:12px;font-weight:600;background:none;border:none;cursor:pointer;color:var(--txt2);border-radius:7px;transition:all .15s}
+.ltab.on{background:var(--bg4);color:var(--txt);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.lb-row{display:flex;align-items:center;padding:10px 12px;border-radius:10px;margin-bottom:4px;background:var(--bg3);border:1px solid var(--border);transition:border-color .15s}
+.lb-row.me{border-color:rgba(0,201,127,.3);background:rgba(0,201,127,.05)}
+.lb-row:first-child{border-color:rgba(245,166,35,.3);background:rgba(245,166,35,.04)}
+.lb-rk{font-size:18px;width:36px;flex-shrink:0}
+.lb-info{flex:1;min-width:0}
+.lb-nm{font-size:13px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-sub{font-size:11px;color:var(--txt2);margin-top:1px}
+.lb-val{text-align:right;flex-shrink:0}
+.lb-v{font-size:13px;font-weight:700;color:#00C97F}
+.lb-ch{font-size:11px;color:var(--txt2);margin-top:1px}
+.sc-card{background:linear-gradient(135deg,#0D2B22,#0D1A2E);border:1px solid rgba(0,201,127,.2);border-radius:var(--card-r);padding:1.1rem;margin-bottom:.85rem;position:relative;overflow:hidden}
+.sc-card::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:radial-gradient(circle,rgba(0,201,127,.15),transparent 70%);pointer-events:none}
+.sc-card-title{font-size:15px;font-weight:700;color:#00C97F;margin-bottom:4px}
+.sc-card-desc{font-size:12px;color:var(--txt3);line-height:1.5;margin-bottom:10px}
+.sc-effects{display:flex;flex-wrap:wrap;gap:5px}
+.sc-eff{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.sc-eff.pos{background:rgba(0,201,127,.15);color:#00C97F}
+.sc-eff.neg{background:rgba(255,77,77,.15);color:#FF4D4D}
+.sc-eff.neu{background:rgba(255,255,255,.08);color:var(--txt2)}
+.sc-forced{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.2);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:12px;color:#FF8080}
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:60px;margin:8px 0}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bar-inner{width:100%;border-radius:4px 4px 0 0;transition:height .4s;min-height:3px}
+.bar-label{font-size:9px;color:var(--txt2);text-align:center;line-height:1.2}
+.pb{margin-bottom:10px}
+.pb-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.pb-nm{font-size:12px;font-weight:600;color:var(--txt)}
+.pb-vl{font-size:12px;color:var(--txt2)}
+.pb-track{background:rgba(255,255,255,.06);border-radius:4px;height:8px;overflow:hidden}
+.pb-fill{height:100%;border-radius:4px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.tx-row{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.tx-row:last-child{border-bottom:none}
+.tx-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;margin-right:10px;flex-shrink:0}
+.tx-in{flex:1;min-width:0}
+.tx-nm{font-size:13px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-ti{font-size:11px;color:var(--txt2);margin-top:1px}
+.tx-am{font-size:13px;font-weight:700;flex-shrink:0}
+.tx-am.neg{color:#FF4D4D}.tx-am.pos{color:#00C97F}
+.station-hero{border-radius:var(--card-r);padding:1.4rem;text-align:center;margin-bottom:1rem;position:relative;overflow:hidden}
+.station-ico{font-size:44px;margin-bottom:8px}
+.station-name{font-size:20px;font-weight:800;margin-bottom:3px}
+.station-desc{font-size:12px;opacity:.75;line-height:1.4}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:1rem}
+@media(min-width:560px){.modal-bg{align-items:center}}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:20px 20px 16px 16px;padding:1.5rem;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
+@media(min-width:560px){.modal{border-radius:20px}}
+.modal-t{font-size:16px;font-weight:700;margin-bottom:1.1rem;color:var(--txt)}
+.modal-a{display:flex;gap:8px;margin-top:1.25rem}
+.modal-a .btn{flex:1}
+.empty{text-align:center;color:var(--txt2);font-size:13px;padding:2rem}
+.toggle{position:relative;display:inline-block;width:40px;height:22px}
+.toggle input{opacity:0;width:0;height:0}
+.sl{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,.1);border-radius:20px;transition:.2s}
+.sl:before{position:absolute;content:'';height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+input:checked+.sl{background:var(--g1)}
+input:checked+.sl:before{transform:translateX(18px)}
+/* loading overlay */
+#loadingOverlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:16px}
+.spinner{width:40px;height:40px;border:3px solid rgba(0,201,127,.2);border-top-color:#00C97F;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="color:var(--txt2);font-size:13px">Connecting to server…</div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="ico">💰</div>
+        <h1>Paisa Bolta Hai</h1>
+        <p>Financial Literacy Game</p>
+      </div>
+      <div class="login-tabs" id="loginTabs">
+        <button class="ltab on" onclick="setLTab('admin',0)">🛡 Admin</button>
+        <button class="ltab" onclick="setLTab('station',1)">🏦 Station</button>
+        <button class="ltab" onclick="setLTab('team',2)">👥 Team</button>
+      </div>
+      <div id="loginForm"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminScreen" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">💰 Paisa Bolta Hai</span>
+    <div class="topbar-r">
+      <span id="syncIndicator"><span class="sync-dot"></span></span>
+      <span id="aRndBadge" class="badge badge-a"></span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Exit</button>
+    </div>
+  </div>
+  <div class="main">
+    <div class="nav-tabs" id="adminTabs">
+      <button class="ntab on" onclick="aTab('dashboard',0)">📊 Dashboard</button>
+      <button class="ntab" onclick="aTab('teams',1)">👥 Teams</button>
+      <button class="ntab" onclick="aTab('stations',2)">🏦 Stations</button>
+      <button class="ntab" onclick="aTab('rounds',3)">🎯 Rounds</button>
+      <button class="ntab" onclick="aTab('settings',4)">⚙️ Settings</button>
+    </div>
+    <div id="adminContent"></div>
+  </div>
+</div>
+
+<!-- STATION -->
+<div id="stationScreen" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">💰 Paisa Bolta Hai</span>
+    <div class="topbar-r">
+      <span id="syncIndicatorSt"><span class="sync-dot"></span></span>
+      <span id="stBadge" class="badge badge-b"></span>
+      <span id="stRnd" class="badge badge-a"></span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Exit</button>
+    </div>
+  </div>
+  <div class="main" id="stationContent"></div>
+</div>
+
+<!-- TEAM -->
+<div id="teamScreen" class="screen">
+  <div class="topbar">
+    <span class="topbar-logo">💰 Paisa Bolta Hai</span>
+    <div class="topbar-r">
+      <span id="syncIndicatorTm"><span class="sync-dot"></span></span>
+      <span id="tmBadge" class="badge badge-p"></span>
+      <span id="tmRnd" class="badge badge-a"></span>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Exit</button>
+    </div>
+  </div>
+  <div class="main" id="teamContent"></div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// ── SUPABASE ──
+const SB_URL = 'https://qedwngdfnbphaytmtbzn.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFlZHduZ2RmbmJwaGF5dG10YnpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2Njc4MzgsImV4cCI6MjA5MjI0MzgzOH0.LyaJl2ncc0Z1C7-buiFPtnJZm-L-K9x1LDzkuNzdj5I';
+const sb = createClient(SB_URL, SB_KEY);
+
+const SC={
+  'Education':{c:'#4D9FFF',bg:'rgba(77,159,255,.12)',i:'📚'},
+  'Insurance':{c:'#00C97F',bg:'rgba(0,201,127,.12)',i:'🛡️'},
+  'Stocks/Mutual Funds':{c:'#9B6DFF',bg:'rgba(155,109,255,.12)',i:'📈'},
+  'Real Estate':{c:'#FF6B4D',bg:'rgba(255,107,77,.12)',i:'🏠'},
+  'Fixed Deposits':{c:'#F5A623',bg:'rgba(245,166,35,.12)',i:'🏦'},
+  'Business':{c:'#FF4D9B',bg:'rgba(255,77,155,.12)',i:'💼'},
+  'Gold/Commodities':{c:'#FFD700',bg:'rgba(255,215,0,.12)',i:'🥇'},
+  'Cryptocurrency':{c:'#7B61FF',bg:'rgba(123,97,255,.12)',i:'₿'},
+};
+
+// Local state — always a mirror of Supabase
+let G = null;
+let user = null; // {role, sid?, tid?} — stored in sessionStorage only
+let realtimeSub = null;
+
+const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const fpc = n => (n > 0 ? '+' : '') + n + '%';
+const nw  = t => t.bal + tport(t);
+const tport = t => Object.values(t.port || {}).reduce((s,v) => s+v, 0);
+
+// ── SUPABASE HELPERS ──
+async function loadState() {
+  const { data, error } = await sb.from('game_state').select('data').eq('id','main').single();
+  if (error) { console.error('Load error', error); return false; }
+  G = data.data;
+  // migrate: ensure all required keys exist
+  if (!G.game) G = defaultState();
+  return true;
+}
+
+async function saveState() {
+  const { error } = await sb.from('game_state').update({ data: G, updated_at: new Date().toISOString() }).eq('id','main');
+  if (error) { console.error('Save error', error); toast('Sync error — check connection','r'); setSyncDot(false); return false; }
+  setSyncDot(true);
+  return true;
+}
+
+function subscribeRealtime() {
+  if (realtimeSub) sb.removeChannel(realtimeSub);
+  realtimeSub = sb.channel('game_state_changes')
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'game_state', filter: 'id=eq.main' }, payload => {
+      // Only update if change came from another client
+      const incoming = payload.new.data;
+      G = incoming;
+      rerenderCurrent();
+    })
+    .subscribe(status => {
+      setSyncDot(status === 'SUBSCRIBED');
+    });
+}
+
+function setSyncDot(ok) {
+  document.querySelectorAll('.sync-dot').forEach(d => d.classList.toggle('off', !ok));
+}
+
+function rerenderCurrent() {
+  if (!user) return;
+  if (user.role === 'admin') renderAdmin(curATab);
+  if (user.role === 'station') renderSt();
+  if (user.role === 'team') renderTm();
+}
+
+function defaultState() {
+  return {
+    game: { name:'Paisa Bolta Hai', startBal:500000, curRound:0, totalRounds:4, status:'setup', adminPin:'0000' },
+    teams: [
+      {id:'t1',name:'Alpha Tigers',pin:'1001',bal:500000,port:{},txs:[],insured:false},
+      {id:'t2',name:'Beta Bulls',pin:'1002',bal:500000,port:{},txs:[],insured:false},
+      {id:'t3',name:'Gamma Sharks',pin:'1003',bal:500000,port:{},txs:[],insured:false},
+      {id:'t4',name:'Delta Hawks',pin:'1004',bal:500000,port:{},txs:[],insured:false},
+    ],
+    stations: [
+      {id:'s1',name:'Education',baseRet:8,pin:'1111',desc:'Invest in skills and knowledge',active:true},
+      {id:'s2',name:'Insurance',baseRet:0,pin:'2222',desc:'Protect against life risks',active:true},
+      {id:'s3',name:'Stocks/Mutual Funds',baseRet:12,pin:'3333',desc:'Market-linked investments',active:true},
+      {id:'s4',name:'Real Estate',baseRet:10,pin:'4444',desc:'Property investments',active:true},
+      {id:'s5',name:'Fixed Deposits',baseRet:6,pin:'5555',desc:'Safe bank deposits',active:true},
+      {id:'s6',name:'Business',baseRet:15,pin:'6666',desc:'Entrepreneurship',active:true},
+      {id:'s7',name:'Gold/Commodities',baseRet:7,pin:'7777',desc:'Tangible asset investment',active:true},
+      {id:'s8',name:'Cryptocurrency',baseRet:20,pin:'8888',desc:'High risk, high reward',active:true},
+    ],
+    scenarios: [
+      {id:'sc1',name:'Bull Market Boom 🚀',desc:'Economy is thriving! All markets surge.',effects:{'Stocks/Mutual Funds':30,'Business':20,'Cryptocurrency':40,'Real Estate':15,'Fixed Deposits':6,'Gold/Commodities':-5,'Education':8,'Insurance':0},forced:null},
+      {id:'sc2',name:'Market Crash 📉',desc:'Stocks collapse. Investors panic.',effects:{'Stocks/Mutual Funds':-25,'Business':-15,'Cryptocurrency':-50,'Real Estate':-5,'Fixed Deposits':6,'Gold/Commodities':20,'Education':8,'Insurance':10},forced:null},
+      {id:'sc3',name:'Medical Emergency 🏥',desc:'A team member falls ill. Hospital bills!',effects:{'Stocks/Mutual Funds':10,'Business':10,'Cryptocurrency':5,'Real Estate':8,'Fixed Deposits':6,'Gold/Commodities':5,'Education':8,'Insurance':0},forced:{amt:50000,desc:'Medical bill — ₹50,000 deducted from uninsured teams',uninsured:true}},
+      {id:'sc4',name:'Real Estate Boom 🏙️',desc:'Property prices skyrocket!',effects:{'Stocks/Mutual Funds':5,'Business':8,'Cryptocurrency':0,'Real Estate':35,'Fixed Deposits':6,'Gold/Commodities':0,'Education':8,'Insurance':0},forced:null},
+    ],
+    roundHistory: []
+  };
+}
+
+// ── BOOT ──
+async function boot() {
+  // Try to restore session
+  try { const s = sessionStorage.getItem('pbh_user'); if(s) user = JSON.parse(s); } catch(e){}
+
+  const ok = await loadState();
+  if (!ok) {
+    // First time — init default state
+    G = defaultState();
+    await sb.from('game_state').upsert({ id:'main', data: G });
+  }
+
+  subscribeRealtime();
+  document.getElementById('loadingOverlay').style.display = 'none';
+
+  if (user) {
+    showSc(user.role);
+  } else {
+    showSc('login');
+  }
+}
+
+// ── LOGIN ──
+let lTab = 'admin';
+function setLTab(tab, i) {
+  lTab = tab;
+  document.querySelectorAll('.ltab').forEach((b,j) => b.classList.toggle('on', j===i));
+  renderLF();
+}
+window.setLTab = setLTab;
+
+function renderLF() {
+  const f = document.getElementById('loginForm');
+  if (lTab === 'admin') {
+    f.innerHTML = `<div class="field"><label>Admin PIN</label><input type="password" id="pin" placeholder="····"/></div>
+    <button class="btn btn-primary btn-full" onclick="doLogin('admin')">Enter as Admin →</button>
+    <p class="err" id="le"></p>`;
+  } else if (lTab === 'station') {
+    const o = G.stations.filter(s=>s.active).map(s=>`<option value="${s.id}">${(SC[s.name]||{i:'💰'}).i} ${s.name}</option>`).join('');
+    f.innerHTML = `<div class="field"><label>Station</label><select id="stSel">${o}</select></div>
+    <div class="field"><label>Station PIN</label><input type="password" id="pin" placeholder="····"/></div>
+    <button class="btn btn-primary btn-full" onclick="doLogin('station')">Enter as Mentor →</button>
+    <p class="err" id="le"></p>`;
+  } else {
+    const o = G.teams.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+    f.innerHTML = `<div class="field"><label>Team</label><select id="tmSel">${o}</select></div>
+    <div class="field"><label>Team PIN</label><input type="password" id="pin" placeholder="····"/></div>
+    <button class="btn btn-primary btn-full" onclick="doLogin('team')">Enter as Team →</button>
+    <p class="err" id="le"></p>`;
+  }
+}
+
+window.doLogin = function(role) {
+  const pin = document.getElementById('pin').value;
+  if (role === 'admin') {
+    if (pin !== G.game.adminPin) { document.getElementById('le').textContent='Wrong PIN'; return; }
+    user = { role:'admin' };
+  } else if (role === 'station') {
+    const sid = document.getElementById('stSel').value;
+    const st = G.stations.find(s=>s.id===sid);
+    if (!st || pin !== st.pin) { document.getElementById('le').textContent='Wrong PIN'; return; }
+    user = { role:'station', sid };
+  } else {
+    const tid = document.getElementById('tmSel').value;
+    const tm = G.teams.find(t=>t.id===tid);
+    if (!tm || pin !== tm.pin) { document.getElementById('le').textContent='Wrong PIN'; return; }
+    user = { role:'team', tid };
+  }
+  sessionStorage.setItem('pbh_user', JSON.stringify(user));
+  showSc(role);
+};
+
+window.logout = function() {
+  user = null;
+  sessionStorage.removeItem('pbh_user');
+  showSc('login');
+};
+
+function showSc(r) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(r==='login'?'loginScreen':r+'Screen').classList.add('on');
+  if (r==='login') { renderLF(); return; }
+  if (r==='admin') renderAdmin('dashboard');
+  if (r==='station') renderSt();
+  if (r==='team') renderTm();
+}
+
+// ── ADMIN ──
+let curATab = 'dashboard';
+window.aTab = function(tab, i) {
+  curATab = tab;
+  document.querySelectorAll('#adminTabs .ntab').forEach((b,j)=>b.classList.toggle('on',j===i));
+  renderAdmin(tab);
+};
+
+function renderAdmin(tab) {
+  const rb = G.game.status==='active'?`Round ${G.game.curRound}/${G.game.totalRounds}`:G.game.status==='setup'?'Setup':'Game Over';
+  document.getElementById('aRndBadge').textContent = rb;
+  const c = document.getElementById('adminContent');
+  if (tab==='dashboard') c.innerHTML = raDash();
+  if (tab==='teams') c.innerHTML = raTeams();
+  if (tab==='stations') c.innerHTML = raSt();
+  if (tab==='rounds') c.innerHTML = raRounds();
+  if (tab==='settings') c.innerHTML = raSettings();
+}
+
+function miniBarChart(teams) {
+  const vals = teams.map(t=>nw(t));
+  const max = Math.max(...vals, 1);
+  const colors = ['#F5A623','#9B6DFF','#4D9FFF','#FF6B4D','#00C97F','#FF4D9B','#FFD700','#FF4D4D'];
+  return `<div class="bar-chart">${teams.map((t,i)=>{
+    const h = Math.round((vals[i]/max)*52);
+    return `<div class="bar-col"><div class="bar-inner" style="height:${h}px;background:${colors[i%colors.length]}"></div>
+    <div class="bar-label">${t.name.split(' ')[0]}</div></div>`;
+  }).join('')}</div>`;
+}
+
+function raDash() {
+  const sorted = [...G.teams].sort((a,b)=>nw(b)-nw(a));
+  const totalInv = G.teams.reduce((s,t)=>s+tport(t),0);
+  const sc = G.scenarios[G.game.curRound-1];
+  const lb = sorted.map((t,i)=>{
+    const n=nw(t), d=n-G.game.startBal;
+    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}.`;
+    return `<div class="lb-row"><span class="lb-rk">${medal}</span>
+      <div class="lb-info"><div class="lb-nm">${t.name}${t.insured?' 🛡️':''}</div>
+      <div class="lb-sub">${fmt(t.bal)} cash · ${fmt(tport(t))} invested</div></div>
+      <div class="lb-val"><div class="lb-v">${fmt(n)}</div>
+      <div class="lb-ch" style="color:${d>=0?'#00C97F':'#FF4D4D'}">${d>=0?'+':''}${fmt(d)}</div></div></div>`;
+  }).join('');
+  const recent = G.teams.flatMap(t=>t.txs.map(x=>({...x,tn:t.name}))).sort((a,b)=>b.ts-a.ts).slice(0,6);
+  const txH = recent.map(tx=>{
+    const s = SC[tx.st]||{bg:'rgba(255,255,255,.08)',i:'💰'};
+    return `<div class="tx-row"><div class="tx-ic" style="background:${s.bg}">${s.i}</div>
+    <div class="tx-in"><div class="tx-nm">${tx.tn} · ${tx.st||tx.type}</div><div class="tx-ti">${new Date(tx.ts).toLocaleTimeString()}</div></div>
+    <div class="tx-am ${tx.amt<0?'neg':'pos'}">${tx.amt<0?'':'+'}${fmt(Math.abs(tx.amt))}</div></div>`;
+  }).join('') || '<div class="empty">No transactions yet</div>';
+  const scCard = sc ? `<div class="sc-card">
+    <div class="label" style="margin-bottom:5px">Round ${G.game.curRound} Scenario</div>
+    <div class="sc-card-title">${sc.name}</div><div class="sc-card-desc">${sc.desc}</div>
+    <div class="sc-effects">${Object.entries(sc.effects).map(([k,v])=>`<span class="sc-eff ${v>0?'pos':v<0?'neg':'neu'}">${k}: ${fpc(v)}</span>`).join('')}</div>
+    ${sc.forced?`<div class="sc-forced">⚠️ ${sc.forced.desc}</div>`:''}
+  </div>` : '';
+  return `
+    <div class="g4">
+      <div class="stat-tile" style="--tile-grad:linear-gradient(135deg,rgba(0,201,127,.07),transparent)"><div class="stat-ico">👥</div><div class="stat-l">Teams</div><div class="stat-v">${G.teams.length}</div></div>
+      <div class="stat-tile" style="--tile-grad:linear-gradient(135deg,rgba(245,166,35,.07),transparent)"><div class="stat-ico">🎯</div><div class="stat-l">Round</div><div class="stat-v">${G.game.curRound||'—'}<span style="font-size:14px;color:var(--txt2)"> / ${G.game.totalRounds}</span></div></div>
+      <div class="stat-tile" style="--tile-grad:linear-gradient(135deg,rgba(77,159,255,.07),transparent)"><div class="stat-ico">💸</div><div class="stat-l">Total Invested</div><div class="stat-v" style="font-size:16px">${fmt(totalInv)}</div></div>
+      <div class="stat-tile" style="--tile-grad:linear-gradient(135deg,rgba(155,109,255,.07),transparent)"><div class="stat-ico">🎮</div><div class="stat-l">Status</div><div class="stat-v" style="font-size:15px;text-transform:capitalize">${G.game.status}</div></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:.85rem">
+      ${G.game.status==='setup'?`<button class="btn btn-primary" onclick="startGame()">▶ Start Game</button>`:''}
+      ${G.game.status==='active'?`<button class="btn btn-primary" onclick="endRound()">✅ End Round ${G.game.curRound}</button>`:''}
+      ${G.game.status==='active'&&G.game.curRound<G.game.totalRounds?`<button class="btn btn-ghost" onclick="nextRound()">Next Round →</button>`:''}
+      ${G.game.status==='ended'?`<span class="badge badge-g" style="font-size:13px;padding:8px 14px">🏆 Game Over!</span><button class="btn btn-amber" onclick="resetGame()">↺ Reset</button>`:''}
+      ${G.game.status==='active'?`<button class="btn btn-danger" onclick="resetGame()">↺ Reset</button>`:''}
+    </div>
+    ${scCard}
+    <div class="g2">
+      <div class="sec"><div class="sec-h"><span class="sec-t">🏆 Leaderboard</span></div>${miniBarChart(sorted)}${lb}</div>
+      <div class="sec"><div class="sec-h"><span class="sec-t">⚡ Recent Transactions</span></div>${txH}</div>
+    </div>`;
+}
+
+function raTeams() {
+  const rows = G.teams.map(t=>`<tr>
+    <td><strong style="color:var(--txt)">${t.name}</strong></td>
+    <td><code style="background:var(--bg3);padding:2px 7px;border-radius:5px;font-size:12px">${t.pin}</code></td>
+    <td style="color:#4D9FFF">${fmt(t.bal)}</td><td>${fmt(tport(t))}</td>
+    <td style="color:#00C97F;font-weight:700">${fmt(nw(t))}</td>
+    <td>${t.insured?'<span class="badge badge-g">✓</span>':'—'}</td>
+    <td><div style="display:flex;gap:5px"><button class="btn btn-ghost btn-sm" onclick="editTeam('${t.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="delTeam('${t.id}')">Del</button></div></td>
+  </tr>`).join('');
+  return `<div class="sec-h"><span class="sec-t" style="font-size:16px">👥 Teams</span><button class="btn btn-primary btn-sm" onclick="addTeam()">+ Add Team</button></div>
+    <div class="sec" style="padding:0;overflow-x:auto"><table><thead><tr><th>Name</th><th>PIN</th><th>Cash</th><th>Invested</th><th>Net Worth</th><th>Insured</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="empty">No teams</td></tr>'}</tbody></table></div>`;
+}
+
+function raSt() {
+  const rows = G.stations.map(s=>{
+    const ico=(SC[s.name]||{i:'💰'}).i, clr=(SC[s.name]||{c:'#888'}).c;
+    return `<tr><td><span style="margin-right:6px">${ico}</span><strong style="color:${clr}">${s.name}</strong></td>
+    <td><code style="background:var(--bg3);padding:2px 7px;border-radius:5px;font-size:12px">${s.pin}</code></td>
+    <td><span class="badge badge-g">${s.baseRet}%</span></td>
+    <td style="color:var(--txt2);font-size:12px">${s.desc}</td>
+    <td><label class="toggle"><input type="checkbox" ${s.active?'checked':''} onchange="toggleSt('${s.id}',this.checked)"><span class="sl"></span></label></td>
+    <td><button class="btn btn-ghost btn-sm" onclick="editSt('${s.id}')">Edit</button></td></tr>`;
+  }).join('');
+  return `<div class="sec-h"><span class="sec-t" style="font-size:16px">🏦 Stations</span><button class="btn btn-primary btn-sm" onclick="addSt()">+ Add</button></div>
+    <div class="sec" style="padding:0;overflow-x:auto"><table><thead><tr><th>Station</th><th>PIN</th><th>Base Ret.</th><th>Description</th><th>Active</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function raRounds() {
+  const cards = G.scenarios.map((sc,i)=>{
+    const done=i<G.game.curRound, active=i===G.game.curRound-1&&G.game.status==='active';
+    return `<div class="sec" style="border-color:${done?'rgba(0,201,127,.3)':active?'rgba(245,166,35,.3)':'var(--border)'}">
+      <div class="sec-h">
+        <div style="display:flex;align-items:center;gap:8px"><span class="badge ${done?'badge-g':active?'badge-a':'badge-p'}">Round ${i+1}</span><span class="sec-t">${sc.name}</span></div>
+        <div style="display:flex;gap:5px"><button class="btn btn-ghost btn-sm" onclick="editSc('${sc.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="delSc('${sc.id}')">Del</button></div>
+      </div>
+      <p style="font-size:13px;color:var(--txt2);margin-bottom:9px">${sc.desc}</p>
+      <div class="sc-effects">${Object.entries(sc.effects).map(([k,v])=>`<span class="sc-eff ${v>0?'pos':v<0?'neg':'neu'}">${k}: ${fpc(v)}</span>`).join('')}</div>
+      ${sc.forced?`<div class="sc-forced">⚠️ ${sc.forced.desc} · ${fmt(sc.forced.amt)}</div>`:''}
+    </div>`;
+  }).join('');
+  return `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+    <span class="sec-t" style="font-size:16px">🎯 Rounds & Scenarios</span>
+    <button class="btn btn-primary btn-sm" onclick="addSc()">+ Add</button></div>
+    <div class="field" style="margin-bottom:1.1rem;display:flex;align-items:center;gap:10px">
+      <label class="label" style="white-space:nowrap;margin:0">Total Rounds</label>
+      <input type="number" value="${G.game.totalRounds}" min="1" max="20" style="width:70px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;font-size:13px;color:var(--txt)" onchange="G.game.totalRounds=parseInt(this.value)||4;saveState()">
+    </div>${cards}`;
+}
+
+function raSettings() {
+  return `<div class="sec"><div class="sec-t" style="margin-bottom:1.1rem;font-size:16px">⚙️ Game Settings</div>
+    <div class="field"><label>Game Name</label><input id="sN" value="${G.game.name}"/></div>
+    <div class="field"><label>Starting Balance (₹)</label><input id="sB" type="number" value="${G.game.startBal}"/></div>
+    <div class="field"><label>Admin PIN</label><input id="sP" type="text" value="${G.game.adminPin}"/></div>
+    <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button></div>`;
+}
+
+window.saveSettings = async function() {
+  G.game.name = document.getElementById('sN').value;
+  G.game.startBal = parseInt(document.getElementById('sB').value)||500000;
+  G.game.adminPin = document.getElementById('sP').value;
+  await saveState(); toast('Settings saved!');
+};
+
+window.startGame = async function() {
+  if (!G.teams.length) { toast('Add at least one team!','r'); return; }
+  G.game.status='active'; G.game.curRound=1;
+  G.teams.forEach(t=>{ t.bal=G.game.startBal; t.port={}; t.txs=[]; t.insured=false; });
+  await saveState(); renderAdmin('dashboard');
+};
+
+window.endRound = async function() {
+  const sc = G.scenarios[G.game.curRound-1];
+  if (!sc) { toast('No scenario for this round!','r'); return; }
+  if (!confirm(`Apply returns for Round ${G.game.curRound}: "${sc.name}"?`)) return;
+  G.teams.forEach(t=>{
+    Object.entries(t.port).forEach(([sn,amt])=>{
+      const ret = sc.effects[sn]??0, gain = Math.round(amt*ret/100);
+      t.bal += gain;
+      t.txs.push({type:'return',st:sn,amt:gain,round:G.game.curRound,ts:Date.now()});
+    });
+    if (sc.forced && (!sc.forced.uninsured||!t.insured)) {
+      t.bal = Math.max(0, t.bal-sc.forced.amt);
+      t.txs.push({type:'forced',st:'Event',amt:-sc.forced.amt,round:G.game.curRound,ts:Date.now()});
+    }
+  });
+  G.roundHistory.push({round:G.game.curRound,sc:sc.name});
+  if (G.game.curRound >= G.game.totalRounds) G.game.status='ended';
+  await saveState(); renderAdmin('dashboard');
+};
+
+window.nextRound = async function() {
+  if (!confirm('Start next round? Portfolios reset.')) return;
+  G.game.curRound++;
+  G.teams.forEach(t=>{ t.port={}; t.insured=false; });
+  await saveState(); renderAdmin('dashboard');
+};
+
+window.resetGame = async function() {
+  if (!confirm('Reset entire game? All progress lost.')) return;
+  G.game.status='setup'; G.game.curRound=0; G.roundHistory=[];
+  G.teams.forEach(t=>{ t.bal=G.game.startBal; t.port={}; t.txs=[]; t.insured=false; });
+  await saveState(); renderAdmin('dashboard');
+};
+
+// ── TEAM CRUD ──
+window.addTeam = () => modal(`<div class="modal-t">Add Team</div>
+  <div class="field"><label>Team Name</label><input id="mN" placeholder="e.g. Alpha Tigers"/></div>
+  <div class="field"><label>PIN</label><input id="mP" placeholder="4-digit PIN"/></div>
+  <div class="modal-a"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveTeam()">Add</button></div>`);
+
+window.saveTeam = async function() {
+  const n=document.getElementById('mN').value.trim(), p=document.getElementById('mP').value.trim();
+  if (!n||!p) return;
+  G.teams.push({id:'t'+Date.now(),name:n,pin:p,bal:G.game.startBal,port:{},txs:[],insured:false});
+  await saveState(); closeModal(); renderAdmin('teams');
+};
+
+window.editTeam = id => {
+  const t = G.teams.find(x=>x.id===id);
+  modal(`<div class="modal-t">Edit: ${t.name}</div>
+    <div class="field"><label>Name</label><input id="mN" value="${t.name}"/></div>
+    <div class="field"><label>PIN</label><input id="mP" value="${t.pin}"/></div>
+    <div class="field"><label>Cash (₹)</label><input id="mB" type="number" value="${t.bal}"/></div>
+    <div class="modal-a"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="upTeam('${id}')">Save</button></div>`);
+};
+
+window.upTeam = async function(id) {
+  const t = G.teams.find(x=>x.id===id);
+  t.name=document.getElementById('mN').value; t.pin=document.getElementById('mP').value;
+  t.bal=parseInt(document.getElementById('mB').value)||t.bal;
+  await saveState(); closeModal(); renderAdmin('teams');
+};
+
+window.delTeam = async function(id) {
+  if (!confirm('Delete this team?')) return;
+  G.teams = G.teams.filter(t=>t.id!==id);
+  await saveState(); renderAdmin('teams');
+};
+
+// ── STATION CRUD ──
+window.addSt = () => modal(`<div class="modal-t">Add Station</div>
+  <div class="field"><label>Name</label><input id="mN"/></div>
+  <div class="field"><label>PIN</label><input id="mP"/></div>
+  <div class="field"><label>Base Return (%)</label><input id="mR" type="number" value="8"/></div>
+  <div class="field"><label>Description</label><input id="mD"/></div>
+  <div class="modal-a"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveSt()">Add</button></div>`);
+
+window.saveSt = async function() {
+  const n=document.getElementById('mN').value.trim(), p=document.getElementById('mP').value.trim();
+  if (!n||!p) return;
+  G.stations.push({id:'st'+Date.now(),name:n,pin:p,baseRet:parseInt(document.getElementById('mR').value)||0,desc:document.getElementById('mD').value,active:true});
+  await saveState(); closeModal(); renderAdmin('stations');
+};
+
+window.editSt = id => {
+  const s = G.stations.find(x=>x.id===id);
+  modal(`<div class="modal-t">Edit: ${s.name}</div>
+    <div class="field"><label>Name</label><input id="mN" value="${s.name}"/></div>
+    <div class="field"><label>PIN</label><input id="mP" value="${s.pin}"/></div>
+    <div class="field"><label>Base Return (%)</label><input id="mR" type="number" value="${s.baseRet}"/></div>
+    <div class="field"><label>Description</label><input id="mD" value="${s.desc}"/></div>
+    <div class="modal-a"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="upSt('${id}')">Save</button></div>`);
+};
+
+window.upSt = async function(id) {
+  const s = G.stations.find(x=>x.id===id);
+  s.name=document.getElementById('mN').value; s.pin=document.getElementById('mP').value;
+  s.baseRet=parseInt(document.getElementById('mR').value)||0; s.desc=document.getElementById('mD').value;
+  await saveState(); closeModal(); renderAdmin('stations');
+};
+
+window.toggleSt = async function(id, v) {
+  G.stations.find(s=>s.id===id).active = v;
+  await saveState();
+};
+
+// ── SCENARIO CRUD ──
+function scEffectFields(sc) {
+  return G.stations.map(s=>`<div class="field"><label>${(SC[s.name]||{i:''}).i} ${s.name} (%)</label><input id="ef_${s.id}" type="number" value="${sc?sc.effects[s.name]??s.baseRet:s.baseRet}"/></div>`).join('');
+}
+
+window.addSc = () => modal(`<div class="modal-t">Add Scenario</div>
+  <div class="field"><label>Name</label><input id="mN" placeholder="e.g. Bull Market Boom 🚀"/></div>
+  <div class="field"><label>Description</label><input id="mD"/></div>
+  <div class="label" style="margin-bottom:8px">Returns per station (%)</div>${scEffectFields(null)}
+  <div class="label" style="margin:8px 0">Forced Event</div>
+  <div class="field"><label>Amount (₹, 0=none)</label><input id="mF" type="number" value="0"/></div>
+  <div class="field"><label>Description</label><input id="mFD"/></div>
+  <div class="field" style="display:flex;align-items:center;gap:10px"><label class="label" style="margin:0">Uninsured only?</label><label class="toggle"><input type="checkbox" id="mU"><span class="sl"></span></label></div>
+  <div class="modal-a"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveSc()">Add</button></div>`);
+
+window.saveSc = async function() {
+  const ef={};
+  G.stations.forEach(s=>{ ef[s.name]=parseInt(document.getElementById('ef_'+s.id).value)||0; });
+  const fa=parseInt(document.getElementById('mF').value)||0;
+  G.scenarios.push({id:'sc'+Date.now(),name:document.getElementById('mN').value,desc:document.getElementById('mD').value,effects:ef,
+    forced:fa?{amt:fa,desc:document.getElementById('mFD').value,uninsured:document.getElementById('mU').checked}:null});
+  await saveState(); closeModal(); renderAdmin('rounds');
+};
+
+window.editSc = id => {
+  const sc = G.scenarios.find(x=>x.id===id);
+  modal(`<div class="modal-t">Edit: ${sc.name}</div>
+    <div class="field"><label>Name</label><input id="mN" value="${sc.name}"/></div>
+    <div class="field"><label>Description</label><input id="mD" value="${sc.desc}"/></div>
+    <div class="label" style="margin-bottom:8px">Returns per station (%)</div>${scEffectFields(sc)}
+    <div class="label" style="margin:8px 0">Forced Event</div>
+    <div class="field"><label>Amount (₹, 0=none)</label><input id="mF" type="number" value="${sc.forced?sc.forced.amt:0}"/></div>
+    <div class="field"><label>Description</label><input id="mFD" value="${sc.forced?sc.forced.desc:''}"/></div>
+    <div class="field" style="display:flex;align-items:center;gap:10px"><label class="label" style="margin:0">Uninsured only?</label><label class="toggle"><input type="checkbox" id="mU" ${sc.forced&&sc.forced.uninsured?'checked':''}><span class="sl"></span></label></div>
+    <div class="modal-a"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="upSc('${id}')">Save</button></div>`);
+};
+
+window.upSc = async function(id) {
+  const sc = G.scenarios.find(x=>x.id===id);
+  sc.name=document.getElementById('mN').value; sc.desc=document.getElementById('mD').value;
+  G.stations.forEach(s=>{ sc.effects[s.name]=parseInt(document.getElementById('ef_'+s.id).value)||0; });
+  const fa=parseInt(document.getElementById('mF').value)||0;
+  sc.forced=fa?{amt:fa,desc:document.getElementById('mFD').value,uninsured:document.getElementById('mU').checked}:null;
+  await saveState(); closeModal(); renderAdmin('rounds');
+};
+
+window.delSc = async function(id) {
+  if (!confirm('Delete scenario?')) return;
+  G.scenarios = G.scenarios.filter(s=>s.id!==id);
+  await saveState(); renderAdmin('rounds');
+};
+
+// ── STATION SCREEN ──
+function renderSt() {
+  const st = G.stations.find(s=>s.id===user.sid);
+  if (!st) return;
+  const sc = SC[st.name]||{i:'💰',c:'#888',bg:'rgba(255,255,255,.08)'};
+  document.getElementById('stBadge').textContent = st.name;
+  document.getElementById('stRnd').textContent = G.game.status==='active'?`Round ${G.game.curRound}/${G.game.totalRounds}`:'Waiting';
+  const tOpts = G.teams.map(t=>`<option value="${t.id}">${t.name} — ${fmt(t.bal)}</option>`).join('');
+  const recent = G.teams.flatMap(t=>t.txs.filter(x=>x.st===st.name&&x.type==='invest').map(x=>({...x,tn:t.name}))).sort((a,b)=>b.ts-a.ts).slice(0,8);
+  const txH = recent.map(tx=>`<div class="tx-row">
+    <div class="tx-ic" style="background:${sc.bg}">${sc.i}</div>
+    <div class="tx-in"><div class="tx-nm">${tx.tn}</div><div class="tx-ti">Round ${tx.round} · ${new Date(tx.ts).toLocaleTimeString()}</div></div>
+    <div class="tx-am neg">${fmt(Math.abs(tx.amt))}</div></div>`).join('') || '<div class="empty">No investments yet</div>';
+  const totalHere = G.teams.reduce((s,t)=>s+(t.port[st.name]||0),0);
+  document.getElementById('stationContent').innerHTML = `
+    <div style="max-width:560px;margin:0 auto">
+      <div class="station-hero" style="background:${sc.bg};border:1px solid ${sc.c}33">
+        <div class="station-ico">${sc.i}</div>
+        <div class="station-name" style="color:${sc.c}">${st.name}</div>
+        <div class="station-desc">${st.desc}</div>
+        <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <span class="badge badge-g">Base: ${st.baseRet}%/round</span>
+          <span class="badge badge-b">Total: ${fmt(totalHere)}</span>
+        </div>
+      </div>
+      ${G.game.status!=='active'?`<div class="sec"><div class="empty">⏳ Waiting for admin to start</div></div>`:`
+      <div class="sec">
+        <div class="sec-t" style="margin-bottom:1rem">Record Investment</div>
+        <div class="field"><label>Team</label><select id="invT">${tOpts}</select></div>
+        <div class="field"><label>Amount (₹)</label><input type="number" id="invA" placeholder="Enter amount"/></div>
+        ${st.name==='Insurance'?`<div style="background:rgba(0,201,127,.08);border:1px solid rgba(0,201,127,.2);border-radius:9px;padding:10px;margin-bottom:.85rem;font-size:12px;color:#00C97F">🛡️ Protects teams from forced event penalties</div>`:''}
+        <button class="btn btn-primary btn-full" onclick="recInv('${st.id}')">Confirm Investment →</button>
+        <p class="err" id="invE"></p>
+      </div>`}
+      <div class="sec"><div class="sec-h"><span class="sec-t">At this station</span></div>${txH}</div>
+    </div>`;
+}
+
+window.recInv = async function(sid) {
+  const st = G.stations.find(s=>s.id===sid);
+  const tid = document.getElementById('invT').value;
+  const t = G.teams.find(x=>x.id===tid);
+  const amt = parseInt(document.getElementById('invA').value)||0;
+  const e = document.getElementById('invE');
+  if (amt<=0) { e.textContent='Enter a valid amount'; return; }
+  if (amt>t.bal) { e.textContent=`${t.name} only has ${fmt(t.bal)}`; return; }
+  t.bal -= amt;
+  t.port[st.name] = (t.port[st.name]||0)+amt;
+  if (st.name==='Insurance') t.insured=true;
+  t.txs.push({type:'invest',st:st.name,amt:-amt,round:G.game.curRound,ts:Date.now()});
+  document.getElementById('invA').value=''; e.textContent='';
+  await saveState();
+  toast(`✅ ${t.name} invested ${fmt(amt)} in ${st.name}`);
+};
+
+// ── TEAM SCREEN ──
+function renderTm() {
+  const t = G.teams.find(x=>x.id===user.tid);
+  if (!t) return;
+  document.getElementById('tmBadge').textContent = t.name;
+  document.getElementById('tmRnd').textContent = G.game.status==='active'?`Round ${G.game.curRound}/${G.game.totalRounds}`:'';
+  const n=nw(t), d=n-G.game.startBal, tot=tport(t);
+  const sorted = [...G.teams].sort((a,b)=>nw(b)-nw(a));
+  const rank = sorted.findIndex(x=>x.id===t.id)+1;
+  const pct = tot>0?Math.round(tot/n*100):0;
+  const portItems = Object.entries(t.port||{}).map(([sn,amt])=>{
+    const s=SC[sn]||{i:'💰',c:'#888'}, p=tot>0?Math.round(amt/tot*100):0;
+    return `<div class="pb"><div class="pb-top"><span class="pb-nm">${s.i} ${sn}</span><span class="pb-vl">${fmt(amt)} · ${p}%</span></div>
+    <div class="pb-track"><div class="pb-fill" style="width:${p}%;background:${s.c}"></div></div></div>`;
+  }).join('') || '<div class="empty">No investments yet.<br><small>Visit stations to invest!</small></div>';
+  const txH = [...t.txs].sort((a,b)=>b.ts-a.ts).slice(0,10).map(tx=>{
+    const s=SC[tx.st]||{i:'💰',bg:'rgba(255,255,255,.08)'};
+    return `<div class="tx-row"><div class="tx-ic" style="background:${s.bg}">${s.i}</div>
+    <div class="tx-in"><div class="tx-nm">${tx.type==='invest'?'Invested':tx.type==='return'?'Return':'Event'}: ${tx.st}</div><div class="tx-ti">Round ${tx.round} · ${new Date(tx.ts).toLocaleTimeString()}</div></div>
+    <div class="tx-am ${tx.amt<0?'neg':'pos'}">${tx.amt<0?'':'+'}${fmt(Math.abs(tx.amt))}</div></div>`;
+  }).join('') || '<div class="empty">No transactions yet</div>';
+  const lb = sorted.map((x,i)=>{
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}.`;
+    return `<div class="lb-row ${x.id===t.id?'me':''}"><span class="lb-rk">${medal}</span>
+    <div class="lb-info"><div class="lb-nm">${x.name}${x.id===t.id?' 👈':''}</div></div>
+    <div class="lb-val"><div class="lb-v">${fmt(nw(x))}</div></div></div>`;
+  }).join('');
+  const curSc = G.scenarios[G.game.curRound-1];
+  document.getElementById('teamContent').innerHTML = `
+    <div class="g4">
+      <div class="stat-tile" style="--tile-grad:linear-gradient(135deg,rgba(77,159,255,.1),transparent)"><div class="stat-ico">💵</div><div class="stat-l">Cash</div><div class="stat-v" style="font-size:16px">${fmt(t.bal)}</div></div>
+      <div class="stat-tile" style="--tile-grad:linear-gradient(135deg,rgba(155,109,255,.1),transparent)"><div class="stat-ico">📊</div><div class="stat-l">Invested</div><div class="stat-v" style="font-size:16px">${fmt(tot)}</div></div>
+      <div class="stat-tile" style="--tile-grad:linear-gradient(135deg,rgba(0,201,127,.1),transparent)"><div class="stat-ico">💎</div><div class="stat-l">Net Worth</div><div class="stat-v" style="font-size:16px;color:#00C97F">${fmt(n)}</div>
+      <div class="stat-s" style="color:${d>=0?'#00C97F':'#FF4D4D'}">${d>=0?'▲':'▼'} ${fmt(Math.abs(d))}</div></div>
+      <div class="stat-tile" style="--tile-grad:linear-gradient(135deg,rgba(245,166,35,.1),transparent)"><div class="stat-ico">🏆</div><div class="stat-l">Rank</div><div class="stat-v">${rank}<span style="font-size:13px;color:var(--txt2)"> / ${G.teams.length}</span></div>
+      <div class="stat-s">${t.insured?'🛡️ Protected':''}</div></div>
+    </div>
+    ${curSc?`<div class="sc-card"><div class="label" style="margin-bottom:4px">Round ${G.game.curRound} Scenario</div>
+    <div class="sc-card-title">${curSc.name}</div><div class="sc-card-desc">${curSc.desc}</div></div>`:''}
+    <div class="g2">
+      <div class="sec"><div class="sec-h"><span class="sec-t">📊 Portfolio</span><span class="badge badge-p">${pct}% invested</span></div>${portItems}</div>
+      <div class="sec"><div class="sec-h"><span class="sec-t">🏆 Leaderboard</span></div>${lb}</div>
+    </div>
+    <div class="sec"><div class="sec-h"><span class="sec-t">⚡ Transactions</span></div>${txH}</div>`;
+}
+
+// ── MODAL & TOAST ──
+window.modal = html => document.getElementById('modalRoot').innerHTML=`<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+window.closeModal = () => document.getElementById('modalRoot').innerHTML='';
+window.toast = function(msg, type='g') {
+  const t=document.createElement('div');
+  const colors={g:'rgba(0,201,127,.15)',r:'rgba(255,77,77,.15)',a:'rgba(245,166,35,.15)'};
+  const borders={g:'rgba(0,201,127,.3)',r:'rgba(255,77,77,.3)',a:'rgba(245,166,35,.3)'};
+  t.style.cssText=`position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:${colors[type]};border:1px solid ${borders[type]};color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:999;backdrop-filter:blur(12px);white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4)`;
+  t.textContent=msg; document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2800);
+};
+
+// expose G for inline onchange handlers
+window.G = G;
+window.saveState = saveState;
+
+boot();
+</script>
+</body>
+</html>
